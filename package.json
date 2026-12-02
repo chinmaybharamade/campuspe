@@ -1,0 +1,19 @@
+{
+  "name": "campuspe",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test tests/01_landing_and_navigation.spec.js tests/02_auth_and_roles.spec.js tests/03_routing_and_404.spec.js tests/04_responsive_and_a11y.spec.js",
+    "test:api": "playwright test tests/05_api_validation.spec.js",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

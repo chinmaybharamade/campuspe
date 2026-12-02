@@ -1,0 +1,213 @@
+{
+  "info": {
+    "_postman_id": "a7c1f2b0-9e4d-4c88-9b1a-campuspe-preprod",
+    "name": "CampusPe Pre-Prod API Tests",
+    "description": "Non-destructive API validation suite for CampusPe pre-production (https://api-preprod.campuspe.com/api).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api-preprod.campuspe.com/api",
+      "type": "string"
+    },
+    {
+      "key": "webUrl",
+      "value": "https://preprod-5927.campuspe.com",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Get Current Session (Unauthenticated)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('User is null when unauthenticated', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.data.user).to.be.null;",
+              "});",
+              "pm.test('Security & RateLimit headers present', function () {",
+              "  pm.response.to.have.header('X-Content-Type-Options', 'nosniff');",
+              "  pm.response.to.have.header('RateLimit');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Login Empty Body (400 Validation Error)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Returns VALIDATION_ERROR with field details', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.error.code).to.eql('VALIDATION_ERROR');",
+              "  pm.expect(json.error.details).to.be.an('array').that.is.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Login Invalid Email Format (400 Validation Error)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Returns invalid email validation message', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.error.code).to.eql('VALIDATION_ERROR');",
+              "  pm.expect(json.error.message).to.include('valid email');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Login Invalid Credentials (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Returns INVALID_CREDENTIALS without user enumeration', function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.error.code).to.eql('INVALID_CREDENTIALS');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"qa-nonexistent@campuspe.test\",\n  \"password\": \"WrongPassword123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "Jobs - Live Feed (Automated UA Check)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 (authorized) or 403 (bot protection)', function () {",
+              "  pm.expect([200, 403]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/jobs/live?country=india&sort=recommended&limit=20&offset=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["jobs", "live"],
+          "query": [
+            { "key": "country", "value": "india" },
+            { "key": "sort", "value": "recommended" },
+            { "key": "limit", "value": "20" },
+            { "key": "offset", "value": "0" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Web - Frontend Security Headers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Security headers enforced', function () {",
+              "  pm.response.to.have.header('X-Frame-Options', 'DENY');",
+              "  pm.response.to.have.header('X-Content-Type-Options', 'nosniff');",
+              "  pm.response.to.have.header('Strict-Transport-Security');",
+              "  pm.response.to.have.header('Content-Security-Policy');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{webUrl}}/",
+          "host": ["{{webUrl}}"]
+        }
+      }
+    }
+  ]
+}
